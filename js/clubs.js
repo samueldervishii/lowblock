@@ -20,12 +20,16 @@ const NAMES2='AALTO ADLER AMADI ANDOR ARCO ASKEW BAKKE BALOGH BANKOLE BARDEM BEK
 /* changes to the club's stats (pace, shooting, passing, tackling). The six starting outfielders add up to zero, so teams keep their strength */
 const SQOFF=[[0,-1,0,1],[-1,-1,0,1],[0,0,1,0],[1,0,0,-1],[0,1,0,0],[0,1,-1,-1]],SQPOFF={DF:[0,-1,0,1],MF:[0,0,1,0],FW:[1,1,-1,-1]};
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function mkSquad(t,i){const r=rng(i*97+5),st=v=>clamp(v,1,7),q=SQPOS.map((pos,j)=>{const gk=pos==='GK',drop=j<11?0:r()<.55?-1:0;
+/* nm(j) and look(j) give player j a name and a face */
+function mkSquad(t,sd,nm,look){const r=rng(sd),st=v=>clamp(v,1,7),q=SQPOS.map((pos,j)=>{const gk=pos==='GK',drop=j<11?0:r()<.55?-1:0;
     const s=gk?[t.s[0],1,t.s[2],t.s[3],st(t.s[4]+(j?-1-(r()<.4):0))]:[...(j<7?SQOFF[j-1]:SQPOFF[pos]).map((o,k)=>st(t.s[k]+o+drop+(j<7?0:floor(r()*3)-1))),1];
-    return{n:j<7?t.pl[j]:NAMES2[i*15+j-7],num:NUM[j],pos,s,seed:j<7?i*7+j+1:60+i*22+j}});
+    return{n:nm(j),num:NUM[j],pos,s,seed:look(j)}});
   for(let n=0;n<6;n++){const a=q[1+floor(r()*6)],b=q[1+floor(r()*6)],k=floor(r()*4);if(a!==b&&a.s[k]<6&&b.s[k]>1){a.s[k]++;b.s[k]--}}
   return q}
-T.forEach((t,i)=>t.sq=mkSquad(t,i));
+T.forEach((t,i)=>t.sq=mkSquad(t,i*97+5,j=>j<7?t.pl[j]:NAMES2[i*15+j-7],j=>j<7?i*7+j+1:60+i*22+j));
+/* the eight clubs above are fixed. T[OWN] is the player's own club in Career, when there is one (career.js) */
+const OWN=T.length;
+const NAMES3='ABBOTT AGOLLI ALDER ANTAL ARDEN BARLOW BASHA BECKER BERISHA BLOOM BORG CASTRO COLE CORTEZ DERVIN DOBRE DRAKE DUKA EKON ENDO FARROW FERRARO FLORES GREER GRIMA HANSEN HARTE HOLT HUBER IBE ILIR JACKS KANE KELMENDI KLEIN KOSTA LAMB LEONI LUMI LUNA MANU MERCER MICHEL MURATI NOLAN NORTH OAKES OKAFOR PACE PERRIN PLAKU POPOV PRIFTI QUINN REYES RIBERA ROSSI SANTANA SHALA SHAW SILA STEIN STONE TOSKA UKAJ VARELA VIDAL VOLKOV WEBB WOLF YATES YORK ZEKA ZOLA'.split(' ');
 /* 0-5 stars in halves, from the stats that matter in that position */
 const STW={GK:[0,0,1,0,5],DF:[2,0,1,4,0],MF:[2,1,4,1,0],FW:[2,4,1,0,0]};
 const stars=p=>{const w=STW[p.pos];return round(p.s.reduce((a,v,k)=>a+v*w[k],0)/w.reduce((a,v)=>a+v)/7*10)/2};

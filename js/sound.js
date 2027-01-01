@@ -7,7 +7,7 @@ let themeG=null,started=false;
 const songKey=i=>'song_'+T[i].c;
 function load(n){if(!ac||SB[n]||busy[n])return busy[n];
   return busy[n]=fetch('sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,x)=>{const p=ac.decodeAudioData(a,y,x);if(p&&p.catch)p.catch(x)})).then(b=>{SB[n]=b;delete busy[n];if(n==='bed')startBed();if(n==='theme')startTheme()}).catch(()=>{delete busy[n]})}
-function loadMatch(){if(!ac||!M||M.demo)return;for(const k in SB)if(k.startsWith('song_')&&!M.ids.some(i=>k===songKey(i)))delete SB[k];M.ids.forEach(i=>load(songKey(i)))}
+function loadMatch(){if(!ac||!M||M.demo)return;for(const k in SB)if(k.startsWith('song_')&&!M.ids.some(i=>k===songKey(i)))delete SB[k];M.ids.forEach(i=>i!==OWN&&load(songKey(i)))}
 function startBed(){if(bedG||!SB.bed)return;const b=SB.bed,n=b.length,F=floor(ac.sampleRate*.8),L=n-F,x=ac.createBuffer(1,L,ac.sampleRate),s=b.getChannelData(0),d=x.getChannelData(0);
   for(let i=0;i<L;i++)d[i]=i<F?s[i]*sqrt(i/F)+s[L+i]*sqrt(1-i/F):s[i]; /* crossfade so the loop has no seam */
   const q=ac.createBufferSource();q.buffer=x;q.loop=true;bedG=ac.createGain();bedG.gain.value=0;q.connect(bedG);bedG.connect(master);q.start()}
@@ -21,7 +21,7 @@ function audio(){
 for(const t of['pointerup','touchend','click'])addEventListener(t,audio,{passive:true});
 const ok=()=>ac&&!mute&&ac.state==='running'&&!(M&&M.demo&&scr==='title'&&stepping);let stepping=false;
 function play(n,v=1,pan=0,w=0,rate=1){if(!ok()||!SB[n])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SB[n];s.playbackRate.value=rate;g.gain.value=v;s.connect(g);let o=g;if(ac.createStereoPanner&&pan){o=ac.createStereoPanner();o.pan.value=pan;g.connect(o)}o.connect(master);s.start(ac.currentTime+w);return{s,g}}
-const sing=(i,v,pan,w=0,rate=1)=>{const k=songKey(i);songN=play(k,v,pan,w,rate);if(songN)songEnd=clock+w+SB[k].duration/rate;return songN};
+const sing=(i,v,pan,w=0,rate=1)=>{const k=i===OWN?'claps':songKey(i);/* your own club has no chant recording */songN=play(k,v,pan,w,rate);if(songN)songEnd=clock+w+SB[k].duration/rate;return songN};
 const vary=a=>1+(random()-.5)*a;
 function hush(f=.35){if(songN){try{songN.g.gain.setTargetAtTime(0,ac.currentTime,f);songN.s.stop(ac.currentTime+f*5)}catch(e){}songN=null}}
 /* a ball touch: any loaded pass recording except the one just used */

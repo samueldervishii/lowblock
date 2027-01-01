@@ -10,4 +10,4 @@ function tick(dt){readInput();
   screens[scr]();if(focus>=btns.length)focus=0;crowdVol();ctx.putImageData(img,0,0)}
 let looksFor='';
 window.lowBlock={get M(){return M},get scr(){return scr},go:go2,newMatch,step,cfg,tick,get SE(){return SE},get SB(){return SB},get ac(){return ac},cam,goal,btns:()=>btns,set paused(v){paused=v},setCam(v){camPref=v}};
-newMatch(0,1,{demo:1,len:60});resize();requestAnimationFrame(frame);cv.focus({preventScroll:true});
+mountClub();newMatch(0,1,{demo:1,len:60});resize();requestAnimationFrame(frame);cv.focus({preventScroll:true});
