@@ -2,7 +2,7 @@
 /* ============ sound: ElevenLabs recordings in sfx/, mixed here ============ */
 let ac,master,bedG,mute=false,songN=null,songEnd=0,nextSong=3;
 const SB={},busy={};
-const CORE=['pass','shoot','bounce','post','net','save','slide','wshort','wlong','bed','ooh','groan','roar','horn','claps'];
+const PASS=['pass','pass2','pass3','pass4'],CORE=[...PASS,'shoot','bounce','post','net','save','slide','wshort','wlong','bed','ooh','groan','roar','horn','claps'];
 let themeG=null,started=false;
 const songKey=i=>'song_'+T[i].c;
 function load(n){if(!ac||SB[n]||busy[n])return busy[n];
@@ -24,15 +24,18 @@ function play(n,v=1,pan=0,w=0,rate=1){if(!ok()||!SB[n])return null;const s=ac.cr
 const sing=(i,v,pan,w=0,rate=1)=>{const k=songKey(i);songN=play(k,v,pan,w,rate);if(songN)songEnd=clock+w+SB[k].duration/rate;return songN};
 const vary=a=>1+(random()-.5)*a;
 function hush(f=.35){if(songN){try{songN.g.gain.setTargetAtTime(0,ac.currentTime,f);songN.s.stop(ac.currentTime+f*5)}catch(e){}songN=null}}
+/* a ball touch: any loaded pass recording except the one just used */
+let lastPass='';
+function tap(v,rate){const a=PASS.filter(n=>SB[n]),b=a.filter(n=>n!==lastPass);lastPass=pick(b.length?b:a)||'';if(lastPass)play(lastPass,v,0,0,rate)}
 const snd={
-  kick(p=.5){p=clamp(p,.2,1.1);p>.62?play('shoot',.45+p*.5,0,0,vary(.1)):play('pass',.35+p*.6,0,0,vary(.14))},
-  trap(v){play('pass',clamp(v/18,.12,.6)*.6,0,0,.84*vary(.1))},
-  touch(){play('pass',.11,0,0,1.25*vary(.2))},
+  kick(p=.5){p=clamp(p,.2,1.1);p>.62?play('shoot',.45+p*.5,0,0,vary(.1)):tap(.35+p*.6,vary(.14))},
+  trap(v){tap(clamp(v/18,.12,.6)*.6,.84*vary(.1))},
+  touch(){tap(.11,1.25*vary(.2))},
   bounce(v){play('bounce',clamp(v/13,.12,.75),0,0,vary(.12))},
   head(){play('bounce',.7,0,0,1.25)},
   whistle(k='short'){const a=(n,w=0,v=.5)=>play(n,v,0,w);if(k==='foul'){a('wshort');a('wshort',.38)}else if(k==='half'){a('wshort');a('wlong',.5)}else if(k==='full'){a('wshort');a('wshort',.5);a('wlong',1)}else if(k==='short')a('wshort');else a('wlong')},
   post(){play('post',1)},net(){play('net',.8)},save(){play('save',.9)},ui(){play('pass',.25,0,0,1.7)},
-  tackle(){play('slide',.55,0,0,vary(.1))},steal(){play('pass',.5,0,0,.72)},
+  tackle(){play('slide',.55,0,0,vary(.1))},steal(){tap(.5,.72)},
   horn(){play('horn',.4,.3,.5);play('horn',.45,.3,1)},
   goal(t){hush(.08);const home=t===0;play('roar',home?1:.4,home?0:.5);if(home){play('roar',.55,-.3,2.2,1.06);snd.horn()}else play('groan',.9,-.2,.15);sing(M.ids[t],home?.95:.45,home?0:.5,1.6)},
   ooh(){play('ooh',.8)},groan(){play('groan',.6)}};

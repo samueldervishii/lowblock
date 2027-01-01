@@ -11,4 +11,9 @@ const addRes=(h,a,x,y)=>{const H1=SE.tab[h],A1=SE.tab[a];H1.p++;A1.p++;H1.f+=x;H
 const pts=t=>t.w*3+t.d,table=()=>SE.tab.map((t,i)=>({...t,i})).sort((a,b)=>pts(b)-pts(a)||(b.f-b.a)-(a.f-a.a)||b.f-a.f||a.i-b.i);
 function poi(l){let k=0,p=random();const e=exp(-l);while(p>e&&k<7){k++;p*=random()}return k}
 function seasonResult(){if(M.counted||SE.round>=7)return;M.counted=true;const res=[];for(const[h,a]of SE.rounds[SE.round]){let x,y;if(h===SE.me||a===SE.me){const mine=M.score[0],th=M.score[1];[x,y]=h===SE.me?[mine,th]:[th,mine]}else{const q=(T[h].s.reduce((m,n)=>m+n)-T[a].s.reduce((m,n)=>m+n))*.12;x=poi(max(.4,1.6+q));y=poi(max(.4,1.3-q))}addRes(h,a,x,y);res.push([h,a,x,y])}
-  SE.last=res;SE.round++;const o=[0,1,2,3,4].filter(i=>SE.s[i]<7).sort(()=>random()-.5).slice(0,3);SE.train=SE.round<7&&o.length?o:null;store.set('season',SE)}
+  SE.last=res;SE.round++;const o=[0,1,2,3,4].filter(i=>SE.s[i]<7).sort(()=>random()-.5).slice(0,3);SE.train=SE.round<7&&o.length?o:null;logSeason();store.set('season',SE)}
+/* past seasons: one line each, added once when a season is finished */
+let HI=store.get('history',[]);
+function logSeason(){if(!SE||SE.round<7||SE.logged)return;const t=table(),k=t.findIndex(q=>q.i===SE.me),{w,d,l,f,a}=t[k];HI.push({me:SE.me,pos:k+1,w,d,l,f,a});store.set('history',HI);SE.logged=true;store.set('season',SE)}
+logSeason(); /* a season finished before history existed */
+function dropSeason(){SE=null;store.set('season',null)}

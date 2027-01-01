@@ -24,9 +24,9 @@ const screens={
   header(100);if(big)T1('LOW BLOCK',W/2,y);else{T1('LOW',W/2,y);T1('BLOCK',W/2,y+8*s)}
   const sub='SEVEN-A-SIDE UNDER THE LIGHTS',sy=y+(big?8:16)*s+2;rect(W/2-sub.length*3-3,sy,sub.length*6+5,11,BL);text(sub,W/2,sy+2,WH,1,1,1);
   if(!started){const t=touch?'TAP TO START':'PRESS ANY KEY',q=min(3,max(1,floor((W-20)/(t.length*6)))),y3=H-(big?34:84);if(calm||floor(clock*1.8)%2===0){rect(W/2-t.length*3*q-8,y3-7,t.length*6*q+15,7*q+14,K,.8);text(t,W/2+1,y3+1,K,q,q,1);text(t,W/2,y3,WH,q,q,1)}return}
-  const go=SE&&SE.round<7,a=[[go?'CONTINUE SEASON':'NEW SEASON',RE,()=>{if(go)go2('fix');else{selFor='season';go2('team')}}],['QUICK MATCH',GR,()=>{selFor='quick';go2('team')}],['OPTIONS',YE,()=>go2('opt')],['HOW TO PLAY',CY,()=>go2('how')]];
-  if(big)foot(a.map(b=>W<330&&b[0]==='CONTINUE SEASON'?['SEASON',b[1],b[2]]:b));
-  else{const w=min(W-16,220),x=(W-w)/2;btn(a[0][0],x,H-98,w,30,RE,a[0][2],{sy:2});btn(a[1][0],x,H-63,w,26,GR,a[1][2]);btn(a[2][0],x,H-32,w/2-2,24,YE,a[2][2]);btn(a[3][0],x+w/2+2,H-32,w/2-2,24,CY,a[3][2])}},
+  const go=SE&&SE.round<7,a=[[go?'CONTINUE SEASON':'NEW SEASON',RE,()=>{if(go)go2('fix');else{selFor='season';go2('team')}}],['QUICK MATCH',GR,()=>{selFor='quick';go2('team')}],['OPTIONS',YE,()=>go2('opt')],['HOW TO PLAY',CY,()=>go2('how')]],hist=['HISTORY',MA,()=>{histP=0;go2('hist')}];
+  if(big){if(HI.length)a.splice(3,0,hist);const fw=(W-4)/a.length-8,sh={'CONTINUE SEASON':'SEASON','NEW SEASON':'SEASON','QUICK MATCH':'QUICK','HOW TO PLAY':'HELP'};foot(a.map(b=>b[0].length*6>fw?[sh[b[0]]||b[0],b[1],b[2]]:b))}
+  else{const w=min(W-16,220),x=(W-w)/2;btn(a[0][0],x,H-98,w,30,RE,a[0][2],{sy:2});btn(a[1][0],x,H-63,w,26,GR,a[1][2]);const b=HI.length?[a[2],hist,['HELP',CY,a[3][2]]]:[a[2],a[3]],bw=(w-4*(b.length-1))/b.length;b.forEach((q,i)=>btn(q[0],x+i*(bw+4),H-32,bw,24,q[1],q[2]))}},
  team(){pick2(selFor==='season'?'PICK YOUR CLUB':'YOUR TEAM',selA,d=>{selA=(selA+d+8)%8},()=>{cfg.team=selA;saveCfg();if(selFor==='season'){newSeason(selA);go2('fix')}else{if(selB===selA)selB=(selA+1)%8;go2('opp')}},201,()=>go2('title'),selFor==='season'?'START':'NEXT')},
  opp(){pick2('OPPONENT',selB,d=>{do selB=(selB+d+8)%8;while(selB===selA)},()=>kickOff(()=>newMatch(selA,selB)),202,()=>go2('team'),'KICK OFF',1)},
  how(){let y=page(150,'HOW TO PLAY',BL);const L=touch?[['STICK','LEFT THUMB, ANYWHERE ON THE LEFT'],['SPRINT','PUSH THE STICK ALL THE WAY'],['PASS','TAP TO FEET, HOLD FOR A LOB'],['SHOOT','HOLD FOR POWER, STICK PICKS CORNER'],['CURL','MOVE THE STICK AFTER YOU SHOOT'],['SWITCH','PASS BUTTON WITHOUT THE BALL'],['SLIDE','SHOOT BUTTON WITHOUT THE BALL']]:[['MOVE','ARROWS OR WASD'],['SPRINT','SHIFT'],['PASS','J OR Z. HOLD FOR A LOB'],['SHOOT','K OR X. HOLD FOR POWER'],['CURL','STEER THE BALL AFTER YOU SHOOT'],['DEFEND','J SWITCHES, K SLIDES'],['CAMERA','C']];
@@ -42,11 +42,23 @@ const screens={
   const ch=w?52:clamp(H*.2,54,86),cy=w?H-54:y+ch*1.12+6;crest(SE.me,fw*.27,cy,ch,1,7);crest(o,fw*.73,cy,ch,1,5,clash(SE.me,o)?1:0);text('V',fw/2,cy-ch*.6,YE,2,2,1);
   text(T[SE.me].n,fw*.27,cy+5,WH,1,1,1);text(T[o].n,fw*.73,cy+5,WH,1,1,1);
   tab(w?W/2+2:4,w?top:cy+22,w?W/2-6:W-8,w?min(12,(H-top-52)/9):min(16,(H-cy-70)/9));
-  foot([['MENU',BL,()=>go2('title')],['KICK OFF',GR,()=>kickOff(()=>newMatch(SE.me,o,{season:1,boost:SE.s}))]])},
+  foot([['MENU',BL,()=>go2('title')],['ABANDON',RE,()=>go2('drop')],['KICK OFF',GR,()=>kickOff(()=>newMatch(SE.me,o,{season:1,boost:SE.s}))]])},
+ drop(){let y=page(311,'ABANDON?',RE);const pos=table().findIndex(q=>q.i===SE.me)+1,w=min(W-16,220);
+  foot([['KEEP PLAYING',GR,()=>go2('fix')]]); /* first, so it has keyboard focus and sits where ABANDON was */
+  y+=wide()?4:H*.08;text(T[SE.me].n,W/2,y,YE,1,2,1);y+=22;text('ROUND '+(SE.round+1)+' OF 7'+(SE.round?', '+ord(pos)+' PLACE':''),W/2,y,CY,1,1,1);y+=18;
+  for(const l of wrap('THIS SEASON AND ITS TRAINING WILL BE LOST. IT WILL NOT COUNT IN YOUR HISTORY.',min(40,floor((W-16)/6)))){text(l,W/2,y,WH,1,1,1);y+=11}
+  btn('ABANDON SEASON',(W-w)/2,y+10,w,28,RE,()=>{dropSeason();go2('title')})},
+ hist(){let y=page(320,'HISTORY',MA,K);if(!HI.length)text('NO FINISHED SEASONS YET',W/2,y+20,WH,1,1,1);
+  else{const won=HI.filter(q=>q.pos===1).length,x=wide()?max(8,W/2-130):6,r=W-x,n=max(1,floor((H-y-70)/13)),pg=ceil(HI.length/n);histP%=pg;
+   text('PLAYED '+HI.length+'  TITLES '+won+'  BEST '+ord(min(...HI.map(q=>q.pos))),W/2,y+2,CY,1,1,1);y+=17;
+   text('CLUB',x+24,y,GY);text('W-D-L',r-50,y,GY,1,1,2);text('PTS',r-24,y,GY,1,1,2);text('POS',r,y,GY,1,1,2);y+=12;
+   for(let i=HI.length-1-histP*n,k=0;i>=0&&k<n;i--,k++){const q=HI[i],c=q.pos===1?YE:WH;text(i+1,x,y,GY);rect(x+18,y,4,7,C(T[q.me].k[0]));text(T[q.me].n,x+24,y,c);text(q.w+'-'+q.d+'-'+q.l,r-50,y,c,1,1,2);text(pts(q),r-24,y,c,1,1,2);text(ord(q.pos),r,y,c,1,1,2);y+=13}
+   if(pg>1){foot([['BACK',BL,()=>go2('title')],[(histP<pg-1?'OLDER ':'NEWEST ')+(histP+1)+'/'+pg,YE,()=>{histP++}]]);return}}
+  foot([['BACK',BL,()=>go2('title')]])},
  end(){const t=table(),pos=t.findIndex(q=>q.i===SE.me)+1;let y=page(303,pos===1?'CHAMPIONS!':'FINAL TABLE',pos===1?GR:BL,pos===1?K:YE);const w=wide();
   crest(SE.me,w?W*.22:W/2,y+62,54,pos<3?3:1,6);text(T[SE.me].n,w?W*.22:W/2,y+68,WH,1,1,1);text(['','TOP OF THE PILE','SO CLOSE','ON THE PODIUM'][pos]||'FINISHED '+pos+'TH',w?W*.22:W/2,y+79,CY,1,1,1);
   tab(w?W/2-20:4,w?y:y+94,w?W/2+14:W-8,w?min(12,(H-y-52)/9):min(16,(H-y-150)/9));
-  foot([['MENU',BL,()=>go2('title')],['NEW SEASON',RE,()=>{selFor='season';go2('team')}]])},
+  foot([['MENU',BL,()=>go2('title')],['HISTORY',MA,()=>{histP=0;go2('hist')}],[W<220?'NEW':'NEW SEASON',RE,()=>{selFor='season';go2('team')}]])},
  half(){report('HALF TIME',BL,[['SECOND HALF',GR,secondHalf]])},
  full(){const s=M.score,r=s[0]>s[1]?['YOU WIN!',GR,K]:s[0]<s[1]?['DEFEAT',RE,WH]:['DRAW',BL,YE];report(r[0],r[1],M.season?[['CONTINUE',GR,()=>go2(SE.train?'train':SE.round<7?'fix':'end')]]:[['MENU',BL,()=>toTitle()],['REMATCH',GR,()=>{newMatch(M.ids[0],M.ids[1]);go2('match')}]],r[2])},
  train(){let y=page(310,'TRAINING WEEK',MA,K);text('PICK ONE TO IMPROVE',W/2,y+2,WH,1,1,1);y+=16;const a=SE.train||[],w=min(W-16,260),x=(W-w)/2,h=min(44,(H-y-60)/3-4);
@@ -54,6 +66,7 @@ const screens={
   const L=(SE.last||[]).filter(r=>!r.slice(0,2).includes(SE.me));if(y+44<H&&L.length){y+=6;text('OTHER RESULTS',W/2,y,CY,1,1,1);y+=12;for(const[p,q,m,n]of L){if(y>H-10)break;text(T[p].n,W/2-16,y,WH,1,1,2);text(m+'-'+n,W/2,y,YE,1,1,1);text(T[q].n,W/2+16,y,WH);y+=11}}},
  match(){drawWorld();hud()}
 };
+let histP=0;const ord=n=>n+(['','ST','ND','RD'][n]||'TH');
 const clash=(a,b)=>cdist(T[a].k[0],T[b].k[0])<190;
 let afterHow=null;const toTitle=()=>{newMatch(0,1,{demo:1,len:60});go2('title')};
 function kickOff(f){audio();const g=()=>{f();go2('match');snd.whistle('start');play('roar',.4,0,.1);nextSong=clock+2.5;loadMatch()};if(!cfg.seen){afterHow=g;go2('how')}else g()}

@@ -34,7 +34,7 @@ function crowdPx(al,hh,m){
   if(m>.28)return v>.1?c[v>.6?1:0]:c[2];
   if(v<0)return SEAT;if(v<.52)return u>.12&&u<.88?c[0]:SEAT;if(v<.95)return u>.28&&u<.72?c[1]:SEAT;return SEAT}
 /* ad boards as one long bitmap */
-const ADS=[['LOW BLOCK','#ffe03a','#1a1338'],['PAGE 302','#2438e0','#45e0f2'],['KICK IT LONG','#e8352c','#f6f4ea'],['SIXPENCE PIES','#f6f4ea','#149a5c'],['HAPPY 2027','#0a0a14','#f052d6'],['CORNER CAFE','#149a5c','#ffe03a']];
+const ADS=[['LOW BLOCK','#ffe03a','#1a1338'],['PAGE 302','#2438e0','#45e0f2'],['KICK IT LONG','#e8352c','#f6f4ea'],['SIXPENCE PIES','#f6f4ea','#149a5c'],['TURNIP RADIO','#0a0a14','#f052d6'],['CORNER CAFE','#149a5c','#ffe03a']];
 const AD=(()=>{const w=ADS.reduce((n,a)=>n+a[0].length*6+12,0),d=new Uint32Array(w*9);let x=0;
   for(const[t,b,f]of ADS){const n=t.length*6+12;for(let i=0;i<n;i++)for(let j=0;j<9;j++)d[j*w+x+i]=C(b);
     [...t].forEach((ch,q)=>{const g=FD[ch.charCodeAt(0)-32];for(let i=0;i<5;i++)for(let j=0;j<7;j++)if(g[i]>>j&1)d[(j+1)*w+x+6+q*6+i]=C(f)});x+=n}return{w,d}})();
