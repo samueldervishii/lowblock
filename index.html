@@ -5,10 +5,27 @@
 <title>Low Block</title>
 <meta name="claude:search" content="Low Block is a retro pixel-art football (soccer) game played in the browser. You play 7-a-side matches from a low camera behind the attack or on the touchline, with passing, shooting, sliding tackles and aftertouch, using touch controls or a keyboard. It has quick matches, a seven-round league season with training boosts, invented clubs, a night stadium with flags, flares and crowd chants sung by each club's fans, a referee, goal celebrations and teletext-style menus.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#07080f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Low Block">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#07080f;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;outline:none}
+#save{position:fixed;inset:0;display:flex;background:rgba(7,8,15,.92);color:#f6f4ea;font:bold 14px/1.35 ui-monospace,Menlo,Consolas,monospace;touch-action:auto;overflow:auto;padding:12px}
+#save>div{margin:auto;width:100%;max-width:460px;border:4px solid #f6f4ea;background:#141c5c;padding:12px;box-sizing:border-box}
+#save h1{margin:-12px -12px 10px;padding:6px 12px;background:#f052d6;color:#0a0a14;font-size:20px}
+#save p{margin:0 0 8px}#save .m{min-height:1.35em}
+#save textarea{width:100%;height:84px;box-sizing:border-box;border:2px solid #45e0f2;border-radius:0;background:#0a0a14;color:#ffe03a;font:16px ui-monospace,Menlo,Consolas,monospace;word-break:break-all;resize:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto}
+#save nav{display:flex;gap:8px}
+#save button{flex:1;min-height:48px;border:0;border-bottom:4px solid rgba(0,0,0,.35);border-radius:0;background:#35d24c;color:#0a0a14;font:inherit}
+#save .l{background:#ffe03a}#save .x{background:#2438e0;color:#f6f4ea}
+#save button:focus-visible,#save textarea:focus{outline:3px solid #f6f4ea}
 </style>
 </head>
 <body>
@@ -22,6 +39,7 @@ canvas{display:block;position:fixed;left:0;top:0;image-rendering:pixelated;image
 <script src="js/season.js"></script>
 <script src="js/input.js"></script>
 <script src="js/screens.js"></script>
+<script src="js/backup.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

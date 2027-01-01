@@ -59,5 +59,30 @@ function build(h,dir,pose,fr,k){
     for(let y=0;y<hh;y++)for(let x=0;x<w;x++)d[feetR?(w-1-x)*hh+y:x*hh+hh-1-y]=o[y*w+x];
     r={w:hh,h:w,d,ox:hh/2,oy:w*.78}}
   return r}
+/* head and shoulders for player cards, 30x30, facing the front. Same skin, hair and kit as on the pitch */
+const busts=new Map();
+function bust(k,num,seed){const id=[k.sh,k.s2,k.pat,num,seed].join();let s=busts.get(id);if(s)return s;
+  const n=30,a=new Uint32Array(n*n),R=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>0&&j>0&&i<n-1&&j<n)a[j*n+i]=typeof c==='function'?c(i,j):c};
+  const sk=k.skin,sd=shade(sk,.8),hr=k.hair,hl=shade(hr,1.35),kit=(i,j)=>{const q=(i-5)/20,v=(j-18)/12;let c=k.sh;
+    if(k.pat==='stripes')c=floor(q*5)&1?k.s2:k.sh;else if(k.pat==='hoops')c=floor(v*4)&1?k.s2:k.sh;else if(k.pat==='halves')c=q<.5?k.sh:k.s2;else if(k.pat==='sash')c=abs(q-v)<.2?k.s2:k.sh;return i>22?shade(c,.78):c};
+  if(k.hs===3)R(8,6,14,14,hr);if(k.hs===1){R(8,1,14,11,hr);R(7,3,16,7,hr)}
+  R(7,18,16,1,kit);R(5,19,20,1,kit);R(4,20,22,10,kit);R(3,22,1,8,kit);R(26,22,1,8,(i,j)=>kit(25,j));
+  for(const x of[7,22])R(x,23,1,7,(i,j)=>shade(kit(i,j),.6)); /* arms */
+  R(12,15,6,4,sd);R(11,18,8,1,k.s2===k.sh?shade(k.sh,.7):k.s2);R(13,18,4,2,sd); /* neck and collar */
+  R(10,4,10,12,sk);R(11,16,8,1,sd);R(19,5,1,11,sd);R(9,9,1,3,sk);R(20,9,1,3,sd); /* head and ears */
+  if(k.hs!==2){R(10,3,10,4,hr);R(11,2,8,1,hr);R(12,3,4,1,hl);R(10,7,1,2,hr);R(19,7,1,2,hr)}else R(12,4,3,1,shade(sk,1.2));
+  if(k.hs===3){R(9,4,1,14,hr);R(20,4,1,14,hr)}if(k.hs===4){R(10,6,10,2,WH);R(10,7,10,1,shade(WH,.8))}
+  for(const x of[12,16]){R(x,8+(k.hs===4?1:0),2,1,k.hs===2?sd:shade(hr,.8));R(x,10,2,1,WH);R(x+(x>14?0:1),10,1,1,OUT)}
+  R(15,11,1,2,sd);R(13,14,4,1,shade(sk,.55)); /* nose and mouth */
+  const bd=seed%7;if(bd===2){R(10,12,1,3,hr);R(19,12,1,3,hr);R(11,14,2,2,hr);R(17,14,2,2,hr);R(12,15,6,2,hr)}else if(bd===5)R(13,13,4,1,hr);
+  const t=String(num),c0=k.pat==='plain'||k.pat==='sash'?k.sh:0,lum=(c0&255)*.3+(c0>>8&255)*.6+(c0>>16&255)*.1,nc=c0&&lum>140?OUT:WH,nx=15-t.length*3; /* shirt number */
+  if(!c0||k.pat==='sash')R(nx-1,20,t.length*6+1,9,k.sh===WH||(k.sh&255)>200&&(k.sh>>8&255)>200?OUT:shade(k.sh,.55));
+  const nc2=!c0||k.pat==='sash'?WH:nc;[...t].forEach((ch,q)=>{const g=FD[ch.charCodeAt(0)-32];for(let i=0;i<5;i++)for(let j=0;j<7;j++)if(g[i]>>j&1)a[(21+j)*n+nx+q*6+i]=nc2});
+  const o=a.slice();for(let y=0;y<n;y++)for(let x=1;x<n-1;x++){const i=y*n+x;if(!a[i]&&(a[i-1]||a[i+1]||a[i-n]||a[i+n]))o[i]=OUT}
+  if(busts.size>300)busts.clear();s={w:n,h:n,d:o};busts.set(id,s);return s}
+const blitX=(s,x,y,z)=>{for(let j=0;j<s.h;j++)for(let i=0;i<s.w;i++){const c=s.d[j*s.w+i];if(c)rect(x+i*z,y+j*z,z,z,c)}};
+const STAR=['00100','11111','01110','11011'].map(r=>[...r].map(Number));
+/* n stars out of 5, in halves. Returns nothing; 7 px apart at size 1 */
+function starRow(n,x,y,z=1,c=YE){for(let q=0;q<5;q++)for(let j=0;j<4;j++)for(let i=0;i<5;i++)if(STAR[j][i])rect(x+(q*7+i)*z,y+j*z,z,z,n>=q+1||n>=q+.5&&i<3?c:C('#3a4060'))}
 function blit(s,x,y){x=round(x-s.ox);y=round(y-s.oy);
   for(let j=max(0,-y);j<s.h&&j+y<H;j++){let p=j*s.w+max(0,-x),q=(j+y)*W+max(0,x),e=min(s.w,W-x);for(let i=max(0,-x);i<e;i++,p++,q++){const c=s.d[p];if(c)buf[q]=c}}}

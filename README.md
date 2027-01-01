@@ -9,6 +9,9 @@ A pixel-art football game that runs in the browser. Seven-a-side under the light
 - Quick matches and a seven-round season with a league table
 - A history of your finished seasons, and the option to abandon one you no longer want
 - Eight invented clubs, each with its own kit, stats and crowd chant
+- Squads of 22, where every player has a card, a position, a star rating and their own stats
+- Save codes to back up your progress or move it to another device
+- Can be added to the home screen and opened like an app
 - Passes, lobs, headers, slide tackles, fouls, penalties and curl after the shot
 - Two cameras: behind the play or from the touchline
 - Three difficulty levels
@@ -46,7 +49,7 @@ Plain JavaScript drawn on a canvas. The scripts load in this order:
 | File | What it does |
 | --- | --- |
 | `js/core.js` | Helpers, pixel buffer and bitmap font |
-| `js/clubs.js` | Clubs, kits, stats and player names |
+| `js/clubs.js` | Clubs, kits, squads and player stats |
 | `js/sprites.js` | Players, drawn by code at any size |
 | `js/stadium.js` | Camera, pitch, stands, goals and effects |
 | `js/sound.js` | Loads and mixes the audio in `sfx/` |
@@ -54,6 +57,7 @@ Plain JavaScript drawn on a canvas. The scripts load in this order:
 | `js/season.js` | Saved settings, fixtures, table and season history |
 | `js/input.js` | Touch and keyboard |
 | `js/screens.js` | Menus and the in-match display |
+| `js/backup.js` | Save codes |
 | `js/main.js` | Game loop |
 
 ## Credits
