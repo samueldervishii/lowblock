@@ -14,6 +14,7 @@ A pixel-art football game that runs in the browser. Seven-a-side under the light
 - Take your club through league seasons and earn coins for results, goals and final position
 - Spend coins on training to improve each player's stats
 - Pick your team on a pitch, or let the game choose the best one
+- Buy players on a transfer market that changes after every round, and sell the ones you do not need
 - Save codes to back up your progress or move it to another device
 - Can be added to the home screen and opened like an app
 - Passes, lobs, headers, slide tackles, fouls, penalties and curl after the shot
@@ -59,7 +60,7 @@ Plain JavaScript drawn on a canvas. The scripts load in this order:
 | `js/sound.js` | Loads and mixes the audio in `sfx/` |
 | `js/match.js` | Rules, physics, AI and celebrations |
 | `js/season.js` | Saved settings, fixtures, table and season history |
-| `js/career.js` | Your own club, its league and coins |
+| `js/career.js` | Your own club, its league, coins and transfers |
 | `js/input.js` | Touch and keyboard |
 | `js/screens.js` | Menus and the in-match display |
 | `js/backup.js` | Save codes |

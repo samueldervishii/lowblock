@@ -53,7 +53,7 @@ const screens={
   r('SOUND',mute?'OFF':cfg.music?'ON':'NO MUSIC',mute?RE:cfg.music?GR:YE,()=>{if(mute){mute=false;cfg.music=true}else if(cfg.music)cfg.music=false;else mute=true;if(master)master.gain.value=mute?0:.9;saveCfg()});
   foot([['BACK',BL,()=>go2('title')],['SAVE CODE',MA,saveBox]])},
  squad(){const t=T[sqT],top=page(210,t.n,BL),pg=deck(t.sq,t,top,(p,i)=>{sqI=i;trT=-9;go2('plr')},(p,i)=>({b:sqT===OWN&&i<STARTERS?GR:WH}));
-  foot([['BACK',BL,()=>go2(sqB)],...(pg>1?[['PAGE '+(sqP+1)+'/'+pg,YE,()=>{sqP++}]]:[])])},
+  foot([['BACK',BL,()=>go2(sqB)],...(sqT===OWN?[['MARKET',GR,()=>{trT=-9;go2('mkt')}]]:[]),...(pg>1?[['PAGE '+(sqP+1)+'/'+pg,YE,()=>{sqP++}]]:[])])},
  /* the team on a pitch: tap a place to choose who plays there */
  xi(){const t=T[OWN],w=wide(),top=page(420,'PICK YOUR TEAM',GR,K),bt=H-38,av=bt-top,ih=w?floor(min(38,av/3)):46,bh=ih-16,g1=C('#2f9a48'),g2=C('#2a8c41'),ln=C('#9fd6a8');
   for(let i=0;i<8;i++)w?rect(i*W/8,top,ceil(W/8),av,i&1?g1:g2):rect(0,top+i*av/8,W,ceil(av/8),i&1?g1:g2);
@@ -65,13 +65,15 @@ const screens={
  who(){const t=T[OWN],pos=SQPOS[xiS],cur=t.sq[xiS],ix=p=>t.sq.indexOf(p),top=page(421,POSN[pos],POSC[pos],WH),list=[cur,...t.sq.filter(p=>p!==cur&&(p.pos==='GK')===(pos==='GK')).sort((a,b)=>rate(b,pos)-rate(a,pos)||ix(b)-ix(a))];
   const pg=deck(list,t,top,p=>{swapPlayers(xiS,ix(p));go2('xi')},p=>({b:p===cur?YE:ix(p)<STARTERS?GR:WH,pos}));
   foot([['BACK',BL,()=>go2('xi')],...(pg>1?[['PAGE '+(sqP+1)+'/'+pg,YE,()=>{sqP++}]]:[])])},
- plr(){if(sqT===OWN)return ownPlr();const t=T[sqT],p=t.sq[sqI],top=page(211,t.n,BL),w=wide(),av=H-38-top,z=w?max(1,floor((av-4)/30)):max(1,min(4,floor((av-120)/30))),s=30*z,bw=s+12,bx=w?round(W*.25-bw/2):round((W-bw)/2);
-  posBack(p.pos,bx,top,bw,s+4);blitX(bust(pLook(p,t),p.num,p.seed),bx+6,top+4,z);box(bx-1,top-1,bw+2,s+6,WH);
-  const x=w?round(W*.5):round((W-172)/2);let y=w?top+2:top+s+14;text(p.n,w?x:W/2,y,YE,2,2,w?0:1);y+=19;
-  text(POSN[p.pos]+'  NO '+p.num,w?x:W/2,y,CY,1,1,w?0:1);y+=12;starRow(stars(p),w?x:W/2-34,y,2);y+=w?14:18;
-  for(const k of p.pos==='GK'?[4,2,0]:[0,1,2,3]){text(STN[k],x,y,WH);bar(x+(w?66:108),y,p.s[k]);y+=w?min(15,(H-40-y)/2):16}
-  foot([['BACK',BL,()=>go2('squad')],['NEXT',YE,()=>{sqI=(sqI+1)%22}]])},
- fix(){if(SE.round>=7)return screens.end();fixture2(SE,302,[['MENU',BL,()=>go2('title')],['ABANDON',RE,()=>go2('drop')],['KICK OFF',GR,()=>kickOff(()=>newMatch(SE.me,oppOf(),{season:1,boost:SE.s}))]])},
+ plr(){if(sqT===OWN)return ownPlr();const t=T[sqT];plrPage(t,t.sq[sqI],page(211,t.n,BL),[['BACK',BL,()=>go2('squad')],['NEXT',YE,()=>{sqI=(sqI+1)%t.sq.length}]])},
+ /* players for sale */
+ mkt(){const t=T[OWN],top=page(430,'TRANSFER MARKET',YE,K),w=wide(),say=clock-trT<2.5&&trMsg,c=String(CA.coins),hint=w&&W<360?'NEW EVERY ROUND':'NEW PLAYERS AFTER EVERY ROUND';
+  coin(6,top);text(c,16,top,YE);text('SQUAD '+CA.sq.length+'/'+SQMAX,W-6,top,CA.sq.length<SQMAX?CY:RE,1,1,2);if(say)text(trMsg,W/2,w?top:H-48,GR,1,1,1);else text(hint,W/2,w?top:H-48,GY,1,1,1);
+  deck(CA.mk,t,top+12,p=>{mkP=p;trT=-9;go2('deal')},p=>({c:p.c,b:CA.coins>=p.c?GR:WH}),w?0:14,MKSIZE);if(!CA.mk.length)text('ALL SOLD',W/2,H/2,WH,2,2,1);
+  foot([['MY CLUB',BL,()=>go2('club')],['SQUAD',CY,()=>{sqT=OWN;sqP=0;sqB='club';go2('squad')}]])},
+ deal(){if(!mkP||!CA.mk.includes(mkP))return screens.mkt();const p=mkP,say=clock-trT<1.8&&trMsg,top=page(431,say?trMsg:'FOR SALE',say?RE:YE,say?WH:K),c=String(CA.coins);
+  plrPage(T[OWN],p,top,[['BACK',BL,()=>{trT=-9;go2('mkt')}],['BUY '+p.c,CA.coins>=p.c&&CA.sq.length<SQMAX?GR:DK,()=>{trMsg=buy(p);trT=clock;if(!trMsg){trMsg=p.n+(wide()?' SIGNED':' SIGNED, NOW ON THE BENCH');play('claps',.4);go2('mkt')}}]],3);coin(W-c.length*6-15,top+3);text(c,W-6,top+3,YE,1,1,2)},
+ sell(){const p=CA.sq[sqI],g=sellFor(p);sure('SELL PLAYER?',432,p.n,POSN[p.pos]+', '+stars(p)+' STARS','YOU GET '+g+' COINS. YOU CANNOT UNDO THIS.','KEEP PLAYER',()=>go2('plr'),'SELL FOR '+g,()=>{sell(p);play('claps',.25);go2('squad')})}, fix(){if(SE.round>=7)return screens.end();fixture2(SE,302,[['MENU',BL,()=>go2('title')],['ABANDON',RE,()=>go2('drop')],['KICK OFF',GR,()=>kickOff(()=>newMatch(SE.me,oppOf(),{season:1,boost:SE.s}))]])},
  lfix(){const L=CA.lg;if(L.round>=7)return screens.lend();fixture2(L,410,[['MY CLUB',BL,()=>go2('club')],['FRIENDLY',YE,()=>{selFor='career';go2('opp')}],['KICK OFF',GR,()=>kickOff(()=>newMatch(OWN,oppOf(L),{career:1,league:1}))]])},
  pay(){if(!PAY)return screens.club();let y=page(411,'MATCH PAY',YE,K);const w=min(W-24,230),x=(W-w)/2,av=H-38-y,n=PAY.r.length,rh=min(17,(av-44)/(n+1));y+=wide()?4:14;
   PAY.r.forEach(([a,b],i)=>{const on=calm||uiT>.25+i*.3;text(a,x,y,CY);if(on)text('+'+b,x+w,y,WH,1,1,2);y+=rh});rect(x,y-2,w,1,GY);y+=5;
@@ -109,16 +111,16 @@ function edNew(c){ED={n:c?c.n:'',k:[],face:c?c.sq[6].seed:7+floor(random()*99)};
 /* ---- player cards ---- */
 let sqT=0,sqP=0,sqI=0,sqB='team';
 const POSN={GK:'KEEPER',DF:'DEFENDER',MF:'MIDFIELDER',FW:'FORWARD'},POSC={GK:C('#2f7a4a'),DF:C('#b04a4a'),MF:C('#4a7fa8'),FW:C('#b88a30')},GKKIT=['#3fe06a','#1f8a44','plain','#1f8a44','#3fe06a'];
-const pLooks=new Map(),pLook=(p,t)=>{const id=t.n+p.num;if(!pLooks.has(id)){const n=lookN;pLooks.set(id,mkLook(p.pos==='GK'?GKKIT:t.k,p.seed));lookN=n}return pLooks.get(id)};
+const pLooks=new Map(),pLook=(p,t)=>{const id=t.n+p.num+'/'+p.seed;if(!pLooks.has(id)){const n=lookN;pLooks.set(id,mkLook(p.pos==='GK'?GKKIT:t.k,p.seed));lookN=n}return pLooks.get(id)};
 function posBack(pos,x,y,w,h){const c=POSC[pos],d=shade(c,.82);rect(x,y,w,h,c);for(let j=0;j<h;j++)for(let i=0;i<w;i++)if((i+j)%14<5)px(round(x)+i,round(y)+j,d)}
 /* one page of cards, number sqP. opt(p,i) gives {b: border colour, pos: position to rate them in}. Returns how many pages there are */
 let xiS=0;
-function deck(list,t,top,fn,opt){const av=H-38-top,rows=max(1,round(av/64)),cols=max(1,floor((W-4)/60)),n=rows*cols,pg=ceil(list.length/n),w=min(74,floor((W-4)/cols)-3),h=floor(av/rows)-4,x0=round((W-cols*(w+3)+3)/2);sqP%=pg;
+function deck(list,t,top,fn,opt,less=0,most=99){const av=H-38-top-less,cols=max(1,floor((W-4)/60)),rows=max(1,min(round(av/64),ceil(most/cols))),n=rows*cols,pg=ceil(list.length/n),w=min(74,floor((W-4)/cols)-3),h=floor(av/rows)-4,x0=round((W-cols*(w+3)+3)/2);sqP%=pg;
   for(let k=0;k<n&&sqP*n+k<list.length;k++){const i=sqP*n+k,p=list[i];card(p,t,x0+k%cols*(w+3),top+floor(k/cols)*(h+4),w,h,()=>fn(p,i),opt(p,i))}return pg}
-function card(p,t,x,y,w,h,fn,o2={}){const i=btns.length,id=scr+i,dn=dnBtn===id,o=dn?1:0,ph=h-20;if(!dn)rect(x+2,y+2,w,h,K);y+=o;
-  rect(x,y,w,h,o2.b||WH);if(o2.b&&o2.b!==WH)box(x-1,y-1,w+2,h+2,o2.b);posBack(p.pos,x+1,y+1,w-2,ph);const b=bust(pLook(p,t),p.num,p.seed),by=y+1+ph-30;
-  for(let j=max(0,y+1-by);j<30;j++)for(let q=0;q<30;q++){const c=b.d[j*30+q];if(c)px(round(x+w/2)-15+q+(w>56?6:0),by+j,c)}
-  stext(p.pos,x+4,y+4,WH);rect(x+1,y+1+ph,w-2,h-ph-2,C('#141c5c'));text(p.n,x+w/2,y+ph+3,WH,1,1,1);starRow(stars(p,o2.pos),round(x+w/2)-16,y+ph+12);
+function card(p,t,x,y,w,h,fn,o2={}){const i=btns.length,id=scr+i,dn=dnBtn===id,o=dn?1:0,ph=h-(o2.c?30:20);if(!dn)rect(x+2,y+2,w,h,K);y+=o;
+  rect(x,y,w,h,o2.b||WH);if(o2.b&&o2.b!==WH)box(x-1,y-1,w+2,h+2,o2.b);posBack(p.pos,x+1,y+1,w-2,ph);const b=bust(pLook(p,t),p.num,p.seed),by=y+1+max(0,ph-30);
+  for(let j=0;j<min(30,ph);j++)for(let q=0;q<30;q++){const c=b.d[j*30+q];if(c)px(round(x+w/2)-15+q+(w>56?6:0),by+j,c)}
+  stext(p.pos,x+4,y+4,WH);rect(x+1,y+1+ph,w-2,h-ph-2,C('#141c5c'));text(p.n,x+w/2,y+ph+3,WH,1,1,1);starRow(stars(p,o2.pos),round(x+w/2)-16,y+ph+12);if(o2.c){const q=String(o2.c),qx=round(x+w/2-q.length*3);coin(qx-5,y+ph+19);text(q,qx+5,y+ph+19,o2.b===GR?YE:GY)}
   if(showF&&focus===i)box(x-1,y-1,w+2,h+2,YE);btns.push({x,y:y-o,w,h,fn,id})}
 let histP=0;const ord=n=>n+(['','ST','ND','RD'][n]||'TH');
 /* the next fixture and the final table, for the season and the career league */
@@ -131,9 +133,16 @@ function final(S,p,ft,sub){const t=table(S),pos=t.findIndex(q=>q.i===S.me)+1;let
   crest(S.me,w?W*.22:W/2,y+62,54,pos<3?3:1,6);text(T[S.me].n,w?W*.22:W/2,y+68,WH,1,1,1);text(['','TOP OF THE PILE','SO CLOSE','ON THE PODIUM'][pos]||'FINISHED '+pos+'TH',w?W*.22:W/2,y+79,CY,1,1,1);
   const ty=y+(sub?106:94);tab(S,w?W/2-20:4,w?y:ty,w?W/2+14:W-8,w?min(12,(H-y-52)/9):min(16,(H-ty-56)/9));
   if(sub)text(sub,w?W*.22:W/2,y+90,YE,1,1,1);foot(ft)}
+function plrPage(t,p,top,ft,big=4){const w=wide(),av=H-38-top,z=w?max(1,floor((av-4)/30)):max(1,min(big,floor((av-120)/30))),s=30*z,bw=s+12,bx=w?round(W*.25-bw/2):round((W-bw)/2);
+  posBack(p.pos,bx,top,bw,s+4);blitX(bust(pLook(p,t),p.num,p.seed),bx+6,top+4,z);box(bx-1,top-1,bw+2,s+6,WH);
+  const x=w?round(W*.5):round((W-172)/2);let y=w?top+2:top+s+14;text(p.n,w?x:W/2,y,YE,2,2,w?0:1);y+=19;
+  text(POSN[p.pos]+'  NO '+p.num,w?x:W/2,y,CY,1,1,w?0:1);y+=12;starRow(stars(p),w?x:W/2-34,y,2);y+=w?14:18;
+  for(const k of p.pos==='GK'?[4,2,0]:[0,1,2,3]){text(STN[k],x,y,WH);bar(x+(w?66:108),y,p.s[k]);y+=w?min(15,(H-40-y)/2):16}
+  foot(ft)}
+let mkP=null;
 /* a player of your own club, with a training button for every stat */
 let trMsg='',trT=-9,trK=-1;
-function ownPlr(){const t=T[OWN],p=t.sq[sqI],top=page(211,t.n,BL),w=wide(),av=H-38-top,z=w?max(1,floor((av-4)/30)):max(1,min(4,floor((av-148)/30))),s=30*z,bw=s+12,bx=w?8:round((W-bw)/2),c=String(CA.coins),say=clock-trT<1.6;
+function ownPlr(){const t=T[OWN],p=t.sq[sqI],top=page(211,t.n,BL),w=wide(),av=H-38-top,z=w?max(1,floor((av-4)/30)):max(1,min(3,floor((av-148)/30))),s=30*z,bw=s+12,bx=w?8:round((W-bw)/2),c=String(CA.coins),say=clock-trT<1.6;
   posBack(p.pos,bx,top,bw,s+4);blitX(bust(pLook(p,t),p.num,p.seed),bx+6,top+4,z);box(bx-1,top-1,bw+2,s+6,WH);
   coin(W-c.length*6-15,top+3);text(c,W-6,top+3,YE,1,1,2);
   const x=w?bx+bw+10:6,sub=say&&trMsg?trMsg:(w?p.pos:POSN[p.pos])+'  NO '+p.num+(sqI<STARTERS?'  STARTS':'  BENCH'),sc=say&&trMsg?RE:CY;let y=w?top+2:top+s+12;
@@ -141,7 +150,7 @@ function ownPlr(){const t=T[OWN],p=t.sq[sqI],top=page(211,t.n,BL),w=wide(),av=H-
   const ks=p.pos==='GK'?[4,2,0]:[0,1,2,3],rh=min(25,floor((H-38-y)/ks.length)),b=w?min(90,W-x-130):60;
   for(const k of ks){const v=p.s[k],cost=COIN.train[v],can=v<7&&CA.coins>=cost,m=y+(rh-3)/2-3,bx2=w?x+66:58,lit=say&&!trMsg&&trK===k;text(STN[k],x,m,lit?YE:WH);bar(bx2,m,v,can);if(lit&&!calm&&floor(clock*10)&1)rect(bx2+(v-1)*9,m,7,8,WH);
     const tx=v<7?'  '+cost:'MAX',id=scr+btns.length;btn(tx,W-6-b,y,b,rh-3,can?GR:DK,()=>{trMsg=train(p,k);trK=k;trT=clock;if(!trMsg)play('claps',.25)});if(v<7)coin(round(W-6-b/2-tx.length*3)-1,round(y+(rh-10)/2)+(dnBtn===id?1:0));y+=rh}
-  foot([['BACK',BL,()=>go2('squad')],['NEXT',YE,()=>{sqI=(sqI+1)%22;trT=-9}]])}
+  foot([['BACK',BL,()=>go2('squad')],['SELL',RE,()=>{trMsg=cantSell(p);trT=clock;trK=-1;if(!trMsg){trT=-9;go2('sell')}}],['NEXT',YE,()=>{sqI=(sqI+1)%t.sq.length;trT=-9}]])}
 /* a coin, 7x7 */
 function coin(x,y){disc(x+3,y+3,3,C('#b8801c'));disc(x+3,y+3,2,YE);rect(x+3,y+2,1,3,C('#b8801c'))}
 const clash=(a,b)=>cdist(T[a].k[0],T[b].k[0])<190;
