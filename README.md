@@ -13,6 +13,7 @@ A pixel-art football game that runs in the browser. Seven-a-side under the light
 - Create your own club: name, colours and kit, with a squad of its own
 - Take your club through league seasons and earn coins for results, goals and final position
 - Spend coins on training to improve each player's stats
+- Pick your team on a pitch, or let the game choose the best one
 - Save codes to back up your progress or move it to another device
 - Can be added to the home screen and opened like an app
 - Passes, lobs, headers, slide tackles, fouls, penalties and curl after the shot

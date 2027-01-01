@@ -28,9 +28,15 @@ function editClub(n,k){CA.n=n;CA.c=clubCode(n);CA.k=k;saveCareer();mountClub()}
 function dropClub(){CA=null;saveCareer();mountClub()}
 /* one step up in stat k. Returns what stopped it, or '' */
 function train(p,k){const v=p.s[k],c=COIN.train[v];if(v>=7)return'ALREADY AT THE TOP';if(CA.coins<c)return'NOT ENOUGH COINS';CA.coins-=c;p.s[k]++;saveCareer();mountClub();return''}
+/* the order of CA.sq is the team: the first STARTERS play, each in the position SQPOS gives that place. Only keepers go in goal */
+const STARTERS=7;
+function swapPlayers(i,j){const q=CA.sq;if(i===j||(q[i].pos==='GK')!==(q[j].pos==='GK'))return;[q[i],q[j]]=[q[j],q[i]];saveCareer();mountClub()}
+/* swap until no swap makes the team better. A player in their own position wins a tie */
+function bestTeam(){const q=CA.sq,v=(p,i)=>i<STARTERS?rate(p,SQPOS[i])+(p.pos===SQPOS[i]?.05:0):0;let go=true,n=0;
+  while(go&&n++<50){go=false;for(let i=0;i<STARTERS;i++)for(let j=i+1;j<q.length;j++){if((q[i].pos==='GK')!==(q[j].pos==='GK'))continue;if(v(q[j],i)+v(q[i],j)>v(q[i],i)+v(q[j],j)+1e-6){[q[i],q[j]]=[q[j],q[i]];go=true}}}saveCareer();mountClub()}
 function careerResult(){if(M.counted||!CA)return;M.counted=true;const r=CA.rec,[x,y]=M.score;r.f+=x;r.a+=y;x>y?r.w++:x<y?r.l++:r.d++;if(M.league&&CA.lg.round<7){playRound(CA.lg);pay(x,y)}saveCareer()}
 /* is a loaded career complete enough to play with? */
 const okCareer=c=>{const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,hex=h=>/^#[0-9a-f]{6}$/.test(h);
-  return c.n===cleanName(c.n)&&!nameError(c.n)&&/^[A-Z0-9]{3}$/.test(c.c)&&c.k.length===5&&[0,1,3,4].every(i=>hex(c.k[i]))&&KITP.includes(c.k[2])&&c.sq.length===22&&c.sq.every(p=>/^[A-Z]{2,9}$/.test(p.n)&&int(p.num,1,99)&&!!STW[p.pos]&&int(p.seed,0,1e6)&&p.s.length===5&&p.s.every(v=>int(v,1,7)))&&['w','d','l','f','a'].every(q=>int(c.rec[q],0,1e6))
+  return c.n===cleanName(c.n)&&!nameError(c.n)&&/^[A-Z0-9]{3}$/.test(c.c)&&c.k.length===5&&[0,1,3,4].every(i=>hex(c.k[i]))&&KITP.includes(c.k[2])&&c.sq.length===22&&c.sq.slice(0,STARTERS).every((p,i)=>(p.pos==='GK')===(i===0))&&c.sq.every(p=>/^[A-Z]{2,9}$/.test(p.n)&&int(p.num,1,99)&&!!STW[p.pos]&&int(p.seed,0,1e6)&&p.s.length===5&&p.s.every(v=>int(v,1,7)))&&['w','d','l','f','a'].every(q=>int(c.rec[q],0,1e6))
     &&(c.coins===undefined||int(c.coins,0,1e8))&&(c.sn===undefined||int(c.sn,1,1e5))&&(c.past===undefined||c.past.every(v=>int(v,1,8)))&&(!c.lg||okLeague(c.lg,int))};
 const okLeague=(l,int)=>{const id=i=>l.ids.includes(i);return l.me===OWN&&l.ids.length===8&&new Set(l.ids).size===8&&l.ids.every(i=>int(i,0,OWN))&&id(OWN)&&int(l.round,0,7)&&l.rounds.length===7&&l.rounds.every(r=>r.length===4&&new Set(r.flat()).size===8&&r.every(g=>g.length===2&&g.every(id)))&&l.tab.length===OWN+1&&l.tab.every(t=>['p','w','d','l','f','a'].every(q=>int(t[q],0,1e4)))};

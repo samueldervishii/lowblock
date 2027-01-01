@@ -32,6 +32,7 @@ const OWN=T.length;
 const NAMES3='ABBOTT AGOLLI ALDER ANTAL ARDEN BARLOW BASHA BECKER BERISHA BLOOM BORG CASTRO COLE CORTEZ DERVIN DOBRE DRAKE DUKA EKON ENDO FARROW FERRARO FLORES GREER GRIMA HANSEN HARTE HOLT HUBER IBE ILIR JACKS KANE KELMENDI KLEIN KOSTA LAMB LEONI LUMI LUNA MANU MERCER MICHEL MURATI NOLAN NORTH OAKES OKAFOR PACE PERRIN PLAKU POPOV PRIFTI QUINN REYES RIBERA ROSSI SANTANA SHALA SHAW SILA STEIN STONE TOSKA UKAJ VARELA VIDAL VOLKOV WEBB WOLF YATES YORK ZEKA ZOLA'.split(' ');
 /* 0-5 stars in halves, from the stats that matter in that position */
 const STW={GK:[0,0,1,0,5],DF:[2,0,1,4,0],MF:[2,1,4,1,0],FW:[2,4,1,0,0]};
-const stars=p=>{const w=STW[p.pos];return round(p.s.reduce((a,v,k)=>a+v*w[k],0)/w.reduce((a,v)=>a+v)/7*10)/2};
+/* how good p is in a position, 1 to 7. Leave pos out for the player's own */
+const rate=(p,pos=p.pos)=>{const w=STW[pos];return p.s.reduce((a,v,k)=>a+v*w[k],0)/w.reduce((a,v)=>a+v)},stars=(p,pos)=>round(rate(p,pos)/7*10)/2;
 const SKIN=['#f2c8a0','#e0a878','#b87848','#8a5230','#5c3620'].map(C),HAIR=['#2a1c18','#5a3418','#d8a840','#1a1a22','#a04820','#d0d0d8'].map(C);
 const cdist=(a,b)=>{const x=C(a),y=C(b);return abs((x&255)-(y&255))+abs((x>>8&255)-(y>>8&255))+abs((x>>16&255)-(y>>16&255))};
