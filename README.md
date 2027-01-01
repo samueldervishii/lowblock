@@ -1,0 +1,60 @@
+# Low Block
+
+A pixel-art football game that runs in the browser. Seven-a-side under the lights, seen from a low camera instead of from above.
+
+![Low Block gameplay](docs/screenshot.png)
+
+## Features
+
+- Quick matches and a seven-round season with a league table
+- Eight invented clubs, each with its own kit, stats and crowd chant
+- Passes, lobs, headers, slide tackles, fouls, penalties and curl after the shot
+- Two cameras: behind the play or from the touchline
+- Three difficulty levels
+- Works on phones (touch) and on desktop (keyboard)
+
+## Run it
+
+No build step and no dependencies. The sounds need a local server, so opening the file directly will run the game without sound.
+
+```bash
+git clone https://github.com/samueldervishii/lowblock.git
+cd lowblock
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Controls
+
+| Action | Touch | Keyboard |
+| --- | --- | --- |
+| Move | Left thumb | Arrows or WASD |
+| Sprint | Push the stick all the way | Shift |
+| Pass (hold for a lob) | PASS | J or Z |
+| Shoot (hold for power) | SHOOT | K or X |
+| Switch player | SWAP | J, without the ball |
+| Slide tackle | SLIDE | K, without the ball |
+| Change camera | Pause menu | C |
+| Pause | Pause button | P or Esc |
+
+## Code
+
+Plain JavaScript drawn on a canvas. The scripts load in this order:
+
+| File | What it does |
+| --- | --- |
+| `js/core.js` | Helpers, pixel buffer and bitmap font |
+| `js/clubs.js` | Clubs, kits, stats and player names |
+| `js/sprites.js` | Players, drawn by code at any size |
+| `js/stadium.js` | Camera, pitch, stands, goals and effects |
+| `js/sound.js` | Loads and mixes the audio in `sfx/` |
+| `js/match.js` | Rules, physics, AI and celebrations |
+| `js/season.js` | Saved settings, fixtures and table |
+| `js/input.js` | Touch and keyboard |
+| `js/screens.js` | Menus and the in-match display |
+| `js/main.js` | Game loop |
+
+## Credits
+
+Music, chants and sound effects were generated with ElevenLabs.
