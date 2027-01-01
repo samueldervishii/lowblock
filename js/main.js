@@ -9,5 +9,8 @@ function tick(dt){readInput();
   if(scr==='match'||scr==='title')looksFor='';
   screens[scr]();if(focus>=btns.length)focus=0;crowdVol();ctx.putImageData(img,0,0)}
 let looksFor='';
+/* the game can be open in two tabs. When the other one saves, start again from that save, or this one would write old progress over it */
+addEventListener('storage',e=>{if(!e.key||/^lowblock\.(career|season|history)$/.test(e.key))location.reload()});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 window.lowBlock={get M(){return M},get scr(){return scr},go:go2,newMatch,step,cfg,tick,get SE(){return SE},get SB(){return SB},get ac(){return ac},cam,goal,btns:()=>btns,set paused(v){paused=v},setCam(v){camPref=v}};
 mountClub();newMatch(0,1,{demo:1,len:60});resize();requestAnimationFrame(frame);cv.focus({preventScroll:true});

@@ -7,7 +7,7 @@ let themeG=null,started=false;
 const songKey=i=>'song_'+T[i].c;
 function load(n){if(!ac||SB[n]||busy[n])return busy[n];
   return busy[n]=fetch('sfx/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,x)=>{const p=ac.decodeAudioData(a,y,x);if(p&&p.catch)p.catch(x)})).then(b=>{SB[n]=b;delete busy[n];if(n==='bed')startBed();if(n==='theme')startTheme()}).catch(()=>{delete busy[n]})}
-function loadMatch(){if(!ac||!M||M.demo)return;for(const k in SB)if(k.startsWith('song_')&&!M.ids.some(i=>k===songKey(i)))delete SB[k];M.ids.forEach(i=>i!==OWN&&load(songKey(i)))}
+function loadMatch(){if(!ac||!M||M.demo)return;for(const k in SB)if(k.startsWith('song_')&&!M.ids.some(i=>k===songKey(i)))delete SB[k];CORE.forEach(load);/* again, in case the network failed the first time */M.ids.forEach(i=>i!==OWN&&load(songKey(i)))}
 function startBed(){if(bedG||!SB.bed)return;const b=SB.bed,n=b.length,F=floor(ac.sampleRate*.8),L=n-F,x=ac.createBuffer(1,L,ac.sampleRate),s=b.getChannelData(0),d=x.getChannelData(0);
   for(let i=0;i<L;i++)d[i]=i<F?s[i]*sqrt(i/F)+s[L+i]*sqrt(1-i/F):s[i]; /* crossfade so the loop has no seam */
   const q=ac.createBufferSource();q.buffer=x;q.loop=true;bedG=ac.createGain();bedG.gain.value=0;q.connect(bedG);bedG.connect(master);q.start()}

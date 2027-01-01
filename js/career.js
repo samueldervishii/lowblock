@@ -1,7 +1,7 @@
 'use strict';
 /* ============ career: the player's own club, kept in T[OWN] ============ */
 const KITC=[['WHITE','#f6f4ea'],['SILVER','#a8aebf'],['BLACK','#22232f'],['NAVY','#1c2c6e'],['BLUE','#1f5fd0'],['SKY','#6fd0e8'],['TEAL','#128a8a'],['GREEN','#149a5c'],['LIME','#c8f05a'],['YELLOW','#f7e04a'],['GOLD','#f2b318'],['ORANGE','#f0802a'],['RED','#d8282c'],['WINE','#8a1c3c'],['PINK','#f058a8'],['PURPLE','#6a2fb8'],['BROWN','#7a4a2c']],KITP=['plain','stripes','hoops','halves','sash'];
-let CA=store.get('career',null);
+let CA=null; /* loaded at the end of this file */
 const saveCareer=()=>store.set('career',CA);
 /* coins: what a league match and a final position are worth. Goals stop at five, so long matches are not a shortcut */
 const COIN={start:200,win:100,draw:40,loss:15,goal:15,maxGoals:5,diff:[1,1.25,1.5],place:[600,400,300,220,160,120,90,60],train:[0,60,120,220,360,550,800]}; /* train[v]: from v to v+1 */
@@ -42,14 +42,15 @@ function newMarket(){const used=new Set(CA.sq.map(p=>p.n)),pool=NAMES3.filter(n=
   CA.mk=list.map((pos,i)=>{const q=2+floor(random()**1.5*4.4),v=()=>floor(random()*3)-1,st=x=>clamp(x,1,7),s=pos==='GK'?[2,1,st(q-1),2,st(q+(random()<.3?1:0))]:[...SQPOFF[pos].map(o=>st(q+o+v())),1],p={n:pool[i],num:freeNum(),pos,s,seed:10000+floor(random()*89999)};p.c=round(worth(p)*(.85+random()*.35)/10)*10;return p}).sort((a,b)=>b.c-a.c)}
 const freeNum=()=>{const u=CA.sq.map(p=>p.num);let n=23+floor(random()*76);while(u.includes(n))n=1+n%99;return n};
 /* both return what stopped the deal, or '' */
-function buy(p){if(CA.sq.length>=SQMAX)return'SQUAD FULL, SELL FIRST';if(CA.coins<p.c)return'NOT ENOUGH COINS';CA.coins-=p.c;CA.mk=CA.mk.filter(q=>q!==p);const{c,...me}=p;if(CA.sq.some(q=>q.num===me.num))me.num=freeNum();CA.sq.push(me);saveCareer();mountClub();return''}
-const cantSell=p=>CA.sq.length<=SQMIN?'YOU NEED '+SQMIN+' PLAYERS':p.pos==='GK'&&CA.sq.filter(q=>q.pos==='GK').length<3?'YOU NEED TWO KEEPERS':p.pos!=='GK'&&CA.sq.filter(q=>q.pos!=='GK').length<=10?'YOU NEED TEN OUTFIELDERS':'';
+function buy(p){if(!CA.mk.includes(p))return'ALREADY SOLD';if(CA.sq.length>=SQMAX)return'SQUAD FULL, SELL FIRST';if(CA.coins<p.c)return'NOT ENOUGH COINS';CA.coins-=p.c;CA.mk=CA.mk.filter(q=>q!==p);const{c,...me}=p;if(CA.sq.some(q=>q.num===me.num))me.num=freeNum();CA.sq.push(me);saveCareer();mountClub();return''}
+const cantSell=p=>!CA.sq.includes(p)?'ALREADY SOLD':CA.sq.length<=SQMIN?'YOU NEED '+SQMIN+' PLAYERS':p.pos==='GK'&&CA.sq.filter(q=>q.pos==='GK').length<3?'YOU NEED TWO KEEPERS':p.pos!=='GK'&&CA.sq.filter(q=>q.pos!=='GK').length<=10?'YOU NEED TEN OUTFIELDERS':'';
 function sell(p){const q=CA.sq,e=cantSell(p);if(e)return e;let i=q.indexOf(p);
   if(i<STARTERS){let b=-1;for(let j=STARTERS;j<q.length;j++)if((q[j].pos==='GK')===(p.pos==='GK')&&(b<0||rate(q[j],SQPOS[i])>rate(q[b],SQPOS[i])))b=j;[q[i],q[b]]=[q[b],q[i]];i=b} /* the best of the bench takes the place */
   CA.coins+=sellFor(p);q.splice(i,1);saveCareer();mountClub();return''}
 function careerResult(){if(M.counted||!CA)return;M.counted=true;const r=CA.rec,[x,y]=M.score;r.f+=x;r.a+=y;x>y?r.w++:x<y?r.l++:r.d++;if(M.league&&CA.lg.round<7){playRound(CA.lg);pay(x,y);newMarket()}saveCareer()}
 /* is a loaded career complete enough to play with? */
-const okCareer=c=>{const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,hex=h=>/^#[0-9a-f]{6}$/.test(h),okP=p=>/^[A-Z]{2,9}$/.test(p.n)&&int(p.num,1,99)&&!!STW[p.pos]&&int(p.seed,0,1e6)&&p.s.length===5&&p.s.every(v=>int(v,1,7));
-  return c.n===cleanName(c.n)&&!nameError(c.n)&&/^[A-Z0-9]{3}$/.test(c.c)&&c.k.length===5&&[0,1,3,4].every(i=>hex(c.k[i]))&&KITP.includes(c.k[2])&&c.sq.length>=SQMIN&&c.sq.length<=SQMAX&&new Set(c.sq.map(p=>p.num)).size===c.sq.length&&c.sq.slice(0,STARTERS).every((p,i)=>(p.pos==='GK')===(i===0))&&c.sq.every(okP)&&(!c.mk||c.mk.length<=MKSIZE&&c.mk.every(p=>okP(p)&&int(p.c,1,1e6)))&&['w','d','l','f','a'].every(q=>int(c.rec[q],0,1e6))
-    &&(c.coins===undefined||int(c.coins,0,1e8))&&(c.sn===undefined||int(c.sn,1,1e5))&&(c.past===undefined||c.past.every(v=>int(v,1,8)))&&(!c.lg||okLeague(c.lg,int))};
-const okLeague=(l,int)=>{const id=i=>l.ids.includes(i);return l.me===OWN&&l.ids.length===8&&new Set(l.ids).size===8&&l.ids.every(i=>int(i,0,OWN))&&id(OWN)&&int(l.round,0,7)&&l.rounds.length===7&&l.rounds.every(r=>r.length===4&&new Set(r.flat()).size===8&&r.every(g=>g.length===2&&g.every(id)))&&l.tab.length===OWN+1&&l.tab.every(t=>['p','w','d','l','f','a'].every(q=>int(t[q],0,1e4)))};
+const okCareer=c=>{const int=isInt,str=(v,r)=>typeof v==='string'&&r.test(v),hex=h=>str(h,/^#[0-9a-f]{6}$/),okP=p=>str(p.n,/^[A-Z]{2,9}$/)&&int(p.num,1,99)&&SQPOS.includes(p.pos)&&int(p.seed,0,1e6)&&p.s.length===5&&p.s.every(v=>int(v,1,7));
+  return c.n===cleanName(c.n)&&!nameError(c.n)&&str(c.c,/^[A-Z0-9]{3}$/)&&c.k.length===5&&[0,1,3,4].every(i=>hex(c.k[i]))&&KITP.includes(c.k[2])&&c.sq.length>=SQMIN&&c.sq.length<=SQMAX&&new Set(c.sq.map(p=>p.num)).size===c.sq.length&&c.sq.slice(0,STARTERS).every((p,i)=>(p.pos==='GK')===(i===0))&&c.sq.every(okP)&&(!c.mk||c.mk.length<=MKSIZE&&c.mk.every(p=>okP(p)&&int(p.c,1,1e6)))&&['w','d','l','f','a'].every(q=>int(c.rec[q],0,1e6))
+    &&(c.coins===undefined||int(c.coins,0,1e8))&&(c.sn===undefined||int(c.sn,1,1e5))&&(c.past===undefined||c.past.every(v=>int(v,1,8)))&&(!c.lg||okLeague(c.lg))};
+const okLeague=l=>l.me===OWN&&l.ids.length===8&&new Set(l.ids).size===8&&l.ids.every(i=>isInt(i,0,OWN))&&l.ids.includes(OWN)&&l.tab.length===OWN+1&&okTable(l,l.ids);
+CA=loadSave('career',null,okCareer);

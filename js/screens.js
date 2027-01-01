@@ -2,7 +2,8 @@
 /* ============ screens ============ */
 let scr='title',uiT=0,selA=cfg.team,selB=1,selFor='quick';
 function go2(s){if(s==='title'&&!M.demo)newMatch(0,1,{demo:1,len:60}); /* the title always runs a demo, never the last match */
-  scr=s;focus=0;uiT=0;paused=false;if(s==='match')inp.reset()}
+  scr=s;focus=0;uiT=0;paused=false;btns=[];dropBtns(); /* the old page's buttons are gone at once, not at the next frame */
+  if(s==='match')inp.reset()}
 function btn(l,x,y,w,h,c,fn,o={}){x=round(x);y=round(y);w=round(w);h=round(h);const i=btns.length,id=scr+i,dn=dnBtn===id,f=showF&&focus===i,lt=c===YE||c===GR||c===CY||c===WH;
   if(!dn)rect(x+1,y+2,w,h,K);const oy=dn?1:0;rect(x,y+oy,w,h,c);rect(x,y+oy,w,1,shade(c,1.35));rect(x,y+h-2+oy,w,2,shade(c,.68));
   if(f){box(x-2,y-2,w+4,h+4,WH)}
@@ -25,7 +26,7 @@ const screens={
   header(100);if(big)T1('LOW BLOCK',W/2,y);else{T1('LOW',W/2,y);T1('BLOCK',W/2,y+8*s)}
   const sub='SEVEN-A-SIDE UNDER THE LIGHTS',sy=y+(big?8:16)*s+2;rect(W/2-sub.length*3-3,sy,sub.length*6+5,11,BL);text(sub,W/2,sy+2,WH,1,1,1);
   if(!started){const t=touch?'TAP TO START':'PRESS ANY KEY',q=min(3,max(1,floor((W-20)/(t.length*6)))),y3=H-(big?34:84);if(calm||floor(clock*1.8)%2===0){rect(W/2-t.length*3*q-8,y3-7,t.length*6*q+15,7*q+14,K,.8);text(t,W/2+1,y3+1,K,q,q,1);text(t,W/2,y3,WH,q,q,1)}return}
-  const go=SE&&SE.round<7,a=[[CA?'MY CLUB':'CREATE A CLUB',BL,()=>{if(CA)go2('club');else{edNew();go2('make')}}],[go?'CONTINUE SEASON':'NEW SEASON',RE,()=>{if(go)go2('fix');else{selFor='season';go2('team')}}],['QUICK MATCH',GR,()=>{selFor='quick';go2('team')}],['OPTIONS',YE,()=>go2('opt')],['HOW TO PLAY',CY,()=>go2('how')]],hist=['HISTORY',MA,()=>{histP=0;go2('hist')}];
+  const go=SE&&SE.round<7,a=[[CA?'MY CLUB':'CREATE A CLUB',BL,()=>{if(CA)go2('club');else{edNew();go2('make')}}],[go?'CONTINUE SEASON':'NEW SEASON',RE,()=>{if(go)go2(SE.train&&SE.train.length?'train':'fix');else{selFor='season';go2('team')}}],['QUICK MATCH',GR,()=>{selFor='quick';go2('team')}],['OPTIONS',YE,()=>go2('opt')],['HOW TO PLAY',CY,()=>go2('how')]],hist=['HISTORY',MA,()=>{histP=0;go2('hist')}];
   if(big){if(HI.length)a.splice(4,0,hist);const fw=(W-4)/a.length-8,sh={'CREATE A CLUB':'CAREER','CONTINUE SEASON':'SEASON','NEW SEASON':'SEASON','QUICK MATCH':'QUICK','HOW TO PLAY':'HELP'};foot(a.map(b=>b[0].length*6>fw?[sh[b[0]]||b[0],b[1],b[2]]:b))}
   else{const w=min(W-16,220),x=(W-w)/2;btn(a[0][0],x,H-123,w,30,BL,a[0][2],{sy:2});btn(a[1][0],x,H-89,w,25,RE,a[1][2]);btn(a[2][0],x,H-60,w,25,GR,a[2][2]);const b=HI.length?[a[3],hist,['HELP',CY,a[4][2]]]:[a[3],a[4]],bw=(w-4*(b.length-1))/b.length;b.forEach((q,i)=>btn(q[0],x+i*(bw+4),H-32,bw,24,q[1],q[2]))}},
  team(){pick2(selFor==='season'?'PICK YOUR CLUB':'YOUR TEAM',selA,d=>{selA=(selA+d+8)%8},()=>{cfg.team=selA;saveCfg();if(selFor==='season'){newSeason(selA);go2('fix')}else{if(selB===selA)selB=(selA+1)%8;go2('opp')}},201,()=>go2('title'),selFor==='season'?'START':'NEXT')},
@@ -91,9 +92,9 @@ const screens={
    if(pg>1){foot([['BACK',BL,()=>go2('title')],[(histP<pg-1?'OLDER ':'NEWEST ')+(histP+1)+'/'+pg,YE,()=>{histP++}]]);return}}
   foot([['BACK',BL,()=>go2('title')]])},
  half(){report('HALF TIME',BL,[['SECOND HALF',GR,secondHalf]])},
- full(){const s=M.score,r=s[0]>s[1]?['YOU WIN!',GR,K]:s[0]<s[1]?['DEFEAT',RE,WH]:['DRAW',BL,YE];report(r[0],r[1],M.season?[['CONTINUE',GR,()=>go2(SE.train?'train':SE.round<7?'fix':'end')]]:M.career?[M.league?['CONTINUE',GR,()=>go2('pay')]:['MY CLUB',GR,()=>go2('club')]]:[['MENU',BL,()=>toTitle()],['REMATCH',GR,()=>{newMatch(M.ids[0],M.ids[1]);go2('match')}]],r[2])},
+ full(){const s=M.score,r=s[0]>s[1]?['YOU WIN!',GR,K]:s[0]<s[1]?['DEFEAT',RE,WH]:['DRAW',BL,YE];report(r[0],r[1],M.season?[['CONTINUE',GR,()=>go2(SE.train&&SE.train.length?'train':SE.round<7?'fix':'end')]]:M.career?[M.league?['CONTINUE',GR,()=>go2('pay')]:['MY CLUB',GR,()=>go2('club')]]:[['MENU',BL,()=>toTitle()],['REMATCH',GR,()=>{newMatch(M.ids[0],M.ids[1]);go2('match')}]],r[2])},
  train(){let y=page(310,'TRAINING WEEK',MA,K);text('PICK ONE TO IMPROVE',W/2,y+2,WH,1,1,1);y+=16;const a=SE.train||[],w=min(W-16,260),x=(W-w)/2,h=min(44,(H-y-60)/3-4);
-  for(const i of a){btn('',x,y,w,h,DK,()=>{SE.s[i]++;SE.train=null;store.set('season',SE);go2('fix')});text(STN[i],x+8,y+h/2-3,YE,1,1);bar(x+w-8-7*9,y+h/2-4,SE.s[i],1);y+=h+5}
+  for(const i of a){btn('',x,y,w,h,DK,()=>{if(!SE.train)return;SE.s[i]++;SE.train=null;store.set('season',SE);go2('fix')});text(STN[i],x+8,y+h/2-3,YE,1,1);bar(x+w-8-7*9,y+h/2-4,SE.s[i],1);y+=h+5}
   const L=(SE.last||[]).filter(r=>!r.slice(0,2).includes(SE.me));if(y+44<H&&L.length){y+=6;text('OTHER RESULTS',W/2,y,CY,1,1,1);y+=12;for(const[p,q,m,n]of L){if(y>H-10)break;text(T[p].n,W/2-16,y,WH,1,1,2);text(m+'-'+n,W/2,y,YE,1,1,1);text(T[q].n,W/2+16,y,WH);y+=11}}},
  match(){drawWorld();hud()}
 };

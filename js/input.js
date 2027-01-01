@@ -8,13 +8,15 @@ function padPos(){const r=min(20,W*.1),g=W<H?10:0;return{r,pass:[W-r*3.1-4,H-r-8
 addEventListener('pointerdown',e=>{e.preventDefault();audio();if(e.pointerType==='touch')touch=true;else if(e.pointerType==='mouse'&&scr!=='match')touch=false;
   const[x,y]=fb(e);showF=false;if(!started)return;
   const hit=btns.find(b=>x>=b.x-2&&x<b.x+b.w+2&&y>=b.y-2&&y<b.y+b.h+2);
-  if(hit){ptr.set(e.pointerId,{b:hit});hit.dn=true;dnBtn=hit.id;return}
+  if(hit){dropBtns();ptr.set(e.pointerId,{b:hit});hit.dn=true;dnBtn=hit.id;return}
   if(scr!=='match'||paused)return;
   if(M.state==='goal'){if(M.stT<GOALT-2&&M.stT>.05)M.stT=.05;return}
   const p=padPos();for(const n of['pass','shoot'])if(hypot(x-p[n][0],y-p[n][1])<p.r+5){ptr.set(e.pointerId,{pad:n});pressBtn(n);return}
   if(!inp.js&&x<W*.62){touch=true;inp.js={id:e.pointerId,x0:x,y0:y,x,y};ptr.set(e.pointerId,{js:1})}
 },{passive:false});
 let dnBtn='';
+/* one button at a time: two fingers on BUY must not buy twice. The last finger down counts */
+function dropBtns(){for(const[i,q]of ptr)if(q.b)ptr.delete(i)}
 addEventListener('pointermove',e=>{const j=inp.js;if(j&&j.id===e.pointerId){[j.x,j.y]=fb(e);const dx=j.x-j.x0,dy=j.y-j.y0,d=hypot(dx,dy);if(d>30){j.x0+=dx/d*(d-30);j.y0+=dy/d*(d-30)}}},{passive:true});
 function begin(){if(started)return false;started=true;focus=0;play('wshort',.4);return true}
 function pup(e){if(e.type==='pointerup'&&begin())return;const q=ptr.get(e.pointerId);ptr.delete(e.pointerId);dnBtn='';if(!q)return;if(q.js)inp.js=null;if(q.pad)releaseBtn(q.pad);
