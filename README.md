@@ -58,3 +58,7 @@ Plain JavaScript drawn on a canvas. The scripts load in this order:
 ## Credits
 
 Music, chants and sound effects were generated with ElevenLabs.
+
+## License
+
+The code is under the [MIT License](LICENSE).
