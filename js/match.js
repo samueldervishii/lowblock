@@ -6,7 +6,7 @@ let M=null;
 function newMatch(h,a,o={}){
   const ka=T[a].k,near=cdist(T[h].k[0],ka[0]),clash=near<190&&cdist(T[h].k[0],T[a].a[0])>near;const ks=[T[h].k,clash?T[a].a:ka];
   lookN=0;spr.clear();
-  M={ids:[h,a],kits:ks,col:ks.map(k=>C(k[0])),pl:[],score:[0,0],ev:[],shots:[0,0],poss:[1,1],t:0,half:0,len:o.len||cfg.len,user:o.demo?-1:0,demo:!!o.demo,season:!!o.season,career:!!o.career,state:'',stT:0,ctl:null,swT:0,
+  M={ids:[h,a],kits:ks,col:ks.map(k=>C(k[0])),pl:[],score:[0,0],ev:[],shots:[0,0],poss:[1,1],t:0,half:0,len:o.len||cfg.len,user:o.demo?-1:0,demo:!!o.demo,season:!!o.season,career:!!o.career,league:!!o.league,state:'',stT:0,ctl:null,swT:0,
     b:{x:0,y:0,z:.35,vx:0,vy:0,vz:0,own:null,last:null,lt:0,tgt:null,shot:0,roll:0,free:0}};
   for(let t=0;t<2;t++)for(let i=0;i<7;i++){const gk=i===0,c=T[M.ids[t]],q=c.sq[i],kit=gk?(t?['#f058a8','#f058a8','plain','#f058a8','#f058a8']:['#3fe06a','#3fe06a','plain','#1f8a44','#3fe06a']):ks[t];
     M.pl.push({t,i,gk,x:0,y:0,z:0,vx:0,vy:0,a:t?PI:0,look:mkLook(kit,q.seed),name:q.n,num:q.num,s:o.boost&&!t?q.s.map((v,k)=>v+o.boost[k]-c.s[k]):q.s,ph:random()*8,cool:0,kick:0,slide:0,rec:0,down:0,stun:0,dive:0,dvy:0,think:random()*.4,da:0,run:0,runT:random()*4,sta:1,hold:0,react:0,jit:random()*6})}

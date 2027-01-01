@@ -3,7 +3,7 @@
 let last=0,acc=0;
 function frame(t){requestAnimationFrame(frame);const dt=min(.1,(t-last)/1000||0);last=t;tick(dt)}
 function tick(dt){readInput();
-  if(!paused&&(scr==='match'||scr==='title')){acc+=dt;let n=0;while(acc>=1/60&&n++<6){if(M.msgL>0)M.msgL-=1/60;stepping=true;step(1/60);stepping=false;acc-=1/60;if(scr!=='match'&&scr!=='title')break}if(n>=6)acc=0}else{clock+=dt}
+  if(!paused&&(scr==='match'||scr==='title')){acc+=dt;let n=0;while(acc>=1/60&&n++<6){if(M.msgL>0)M.msgL-=1/60;stepping=true;step(1/60);stepping=false;acc-=1/60;if(scr!=='match'&&scr!=='title')break}if(n>=6)acc=0}else{clock+=dt;uiT+=dt}
   btns=[];if(scr==='match'||scr==='title')camSetup();
   else if(looksFor!==scr){mkLooks();spr.clear();looksFor=scr}
   if(scr==='match'||scr==='title')looksFor='';
